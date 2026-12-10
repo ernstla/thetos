@@ -56,3 +56,11 @@ when defined(nimony):
 
   proc fence*(order: MemoryOrder) {.inline.} =
     atomicFence(order)
+
+elif defined(vcc) and not defined(cpp):
+  # std/atomics declares its fence for Visual C++ without exporting it.
+  proc memoryBarrier() {.importc: "MemoryBarrier", header: "<windows.h>".}
+
+  proc fence*(order: MemoryOrder) {.inline.} =
+    if order != moRelaxed:
+      memoryBarrier()
